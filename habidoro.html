@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habi-Doro | Focus Timer</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+
+        :root {
+            
+            --bg-color: #4a3b32;
+            --card-bg: #6d584c;
+            --text-main: #ffffff;
+            --accent: #dccbb6;
+            --accent-hover: #c4b096;
+            --text-dark: #4a3b32;
+            --btn-outline: #8c7365;
+            --shadow: 0 10px 30px rgba(0,0,0,0.3);
+            
+           
+            --focus-bg: #000000;
+            --focus-card: #1a1a1a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Nunito', sans-serif;
+            transition: background-color 0.5s ease, color 0.3s ease;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        body.focus-active {
+            background-color: var(--focus-bg);
+        }
+
+        body.focus-active .main-card {
+            background-color: var(--focus-card);
+            box-shadow: none;
+            border: 1px solid #333;
+        }
+
+        body.focus-active nav, 
+        body.focus-active .todo-section {
+            opacity: 0.2;
+            pointer-events: none;
+        }
+        
+        body.focus-active .focus-btn {
+            opacity: 1;
+            pointer-events: auto;
+            border-color: #fff;
+            color: #fff;
+        }
+
+       
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            width: 100%;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-style: italic;
+            letter-spacing: 1px;
+        }
+
+        .nav-buttons button {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-left: 10px;
+            font-size: 0.9rem;
+        }
+
+        .nav-buttons .focus-btn {
+            background: rgba(0,0,0,0.2);
+            border: 1px solid #ffd700;
+            color: #ffd700;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .main-card {
+            background-color: var(--card-bg);
+            padding: 40px;
+            border-radius: 24px;
+            width: 480px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+    
+        .tabs {
+            background: rgba(0,0,0,0.1);
+            display: inline-flex;
+            padding: 5px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: rgba(255,255,255,0.7);
+            padding: 8px 16px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .tab-btn.active {
+            background-color: var(--accent);
+            color: var(--text-dark);
+        }
+
+
+        .timer-display {
+            font-size: 6rem;
+            font-weight: 800;
+            margin: 10px 0 30px 0;
+            line-height: 1;
+            cursor: pointer; 
+            position: relative;
+        }
+        
+        .timer-display:hover::after {
+            content: "✎ click to edit";
+            position: absolute;
+            font-size: 12px;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0.7;
+        }
+
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .btn-large {
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            width: 120px;
+        }
+
+        .btn-start {
+            background-color: var(--accent);
+            color: var(--text-dark);
+            border: none;
+            box-shadow: 0 4px 0 #b0a08d;
+        }
+
+        .btn-start:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        .btn-reset {
+            background: transparent;
+            border: 2px solid var(--btn-outline);
+            color: var(--accent);
+        }
+
+       
+        .todo-section {
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 20px;
+            text-align: left;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            background-color: #ececec;
+            color: #333;
+            outline: none;
+        }
+
+        .btn-add {
+            background-color: #5a463a;
+            color: #fff;
+            border: none;
+            width: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        ul.todo-list {
+            list-style: none;
+            margin-top: 15px;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+
+        li.todo-item {
+            background: rgba(0,0,0,0.1);
+            padding: 8px 12px;
+            margin-bottom: 5px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        li.todo-item.completed {
+            text-decoration: line-through;
+            opacity: 0.5;
+        }
+
+        li.todo-item::before {
+            content: "○";
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        
+        li.todo-item.completed::before {
+            content: "✔";
+            color: var(--accent);
+        }
+
+        /* Brown Noise Toggle */
+        .noise-toggle {
+            margin-top: 15px;
+            font-size: 0.8rem;
+            color: var(--accent);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 5px; }
+
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">Habi-Doro</div>
+        <div class="nav-buttons">
+            <button class="focus-btn" onclick="toggleFocusMode()">⚡ Focus Mode</button>
+            <button>About</button>
+            <button>More</button>
+        </div>
+    </nav>
+
+    <main>
+        <div class="main-card">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="setMode('pomodoro')">Pomodoro</button>
+                <button class="tab-btn" onclick="setMode('short')">Short Break</button>
+                <button class="tab-btn" onclick="setMode('long')">Long Break</button>
+            </div>
+
+            <div class="timer-display" id="timer" onclick="editTimer()">25:00</div>
+
+            <div class="controls">
+                <button class="btn-large btn-start" id="startBtn" onclick="toggleTimer()">START</button>
+                <button class="btn-large btn-reset" onclick="resetTimer()">RESET</button>
+            </div>
+
+            <div class="noise-toggle" onclick="toggleNoise()">
+                <span id="noise-icon">🔇</span> Brown Noise <span id="noise-status">(Off)</span>
+            </div>
+
+            <div class="todo-section">
+                <div class="input-group">
+                    <input type="text" id="todoInput" placeholder="What needs brewing?" onkeypress="handleEnter(event)">
+                    <button class="btn-add" onclick="addTodo()">+</button>
+                </div>
+                <ul class="todo-list" id="todoList">
+                    </ul>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        
+        let timer;
+        let isRunning = false;
+        let timeLeft = 25 * 60; 
+        let currentMode = 'pomodoro';
+        let audioContext = null;
+        let brownNoiseNode = null;
+        let isNoisePlaying = false;
+
+        
+        function updateDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const displayStr = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('timer').innerText = displayStr;
+            document.title = `${displayStr} - Habi-Doro`;
+        }
+
+        function toggleTimer() {
+            const btn = document.getElementById('startBtn');
+            if (isRunning) {
+                clearInterval(timer);
+                isRunning = false;
+                btn.innerText = "START";
+                btn.style.backgroundColor = "var(--accent)";
+            } else {
+                timer = setInterval(() => {
+                    if (timeLeft > 0) {
+                        timeLeft--;
+                        updateDisplay();
+                    } else {
+                        clearInterval(timer);
+                        isRunning = false;
+                        btn.innerText = "START";
+                        alert("Time's up! Take a sip of coffee.");
+                        
+                    }
+                }, 1000);
+                isRunning = true;
+                btn.innerText = "PAUSE";
+                btn.style.backgroundColor = "#fff";
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timer);
+            isRunning = false;
+            document.getElementById('startBtn').innerText = "START";
+            
+            
+            if(currentMode === 'pomodoro') timeLeft = 25 * 60;
+            else if(currentMode === 'short') timeLeft = 5 * 60;
+            else timeLeft = 15 * 60;
+            
+            updateDisplay();
+        }
+
+        function setMode(mode) {
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            currentMode = mode;
+            resetTimer();
+        }
+
+        function editTimer() {
+            if(isRunning) return; 
+            
+            let newMinutes = prompt("Set timer duration (1-60 minutes):");
+            if (newMinutes !== null) {
+                newMinutes = parseInt(newMinutes);
+                if (newMinutes >= 1 && newMinutes <= 60) {
+                    timeLeft = newMinutes * 60;
+                    updateDisplay();
+                } else {
+                    alert("Please enter a number between 1 and 60.");
+                }
+            }
+        }
+
+        // --- FOCUS MODE ---
+        function toggleFocusMode() {
+            document.body.classList.toggle('focus-active');
+            const btn = document.querySelector('.focus-btn');
+            if(document.body.classList.contains('focus-active')) {
+                btn.innerText = "✕ Exit Focus";
+            } else {
+                btn.innerText = "⚡ Focus Mode";
+            }
+        }
+
+        
+        function createBrownNoise() {
+            const bufferSize = 4096;
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const node = ctx.createScriptProcessor(bufferSize, 1, 1);
+            
+            node.onaudioprocess = function(e) {
+                const output = e.outputBuffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    const white = Math.random() * 2 - 1;
+                    output[i] = (lastOut + (0.02 * white)) / 1.02;
+                    lastOut = output[i];
+                    output[i] *= 3.5; 
+                }
+            };
+            
+            let lastOut = 0;
+            return { ctx, node };
+        }
+
+        function toggleNoise() {
+            const icon = document.getElementById('noise-icon');
+            const status = document.getElementById('noise-status');
+
+            if (!isNoisePlaying) {
+                
+                if (!audioContext) {
+                    const bn = createBrownNoise();
+                    audioContext = bn.ctx;
+                    brownNoiseNode = bn.node;
+                    brownNoiseNode.connect(audioContext.destination);
+                } else {
+                    audioContext.resume();
+                }
+                isNoisePlaying = true;
+                icon.innerText = "🔊";
+                status.innerText = "(On)";
+            } else {
+                if (audioContext) audioContext.suspend();
+                isNoisePlaying = false;
+                icon.innerText = "🔇";
+                status.innerText = "(Off)";
+            }
+        }
+
+       
+        function addTodo() {
+            const input = document.getElementById('todoInput');
+            const text = input.value.trim();
+            
+            if (text) {
+                const list = document.getElementById('todoList');
+                const li = document.createElement('li');
+                li.className = 'todo-item';
+                li.innerText = text;
+                
+                
+                li.onclick = function() {
+                    this.classList.toggle('completed');
+                };
+
+                
+                li.oncontextmenu = function(e) {
+                    e.preventDefault();
+                    this.remove();
+                    return false;
+                }
+                
+                list.appendChild(li);
+                input.value = '';
+            }
+        }
+
+        function handleEnter(e) {
+            if (e.key === 'Enter') addTodo();
+        }
+
+        // Initialize
+        updateDisplay();
+    </script>
+</body>
+</html>
